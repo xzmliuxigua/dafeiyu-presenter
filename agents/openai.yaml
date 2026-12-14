@@ -1,0 +1,5 @@
+interface:
+  display_name: "大肥鱼讲解"
+  short_description: "用旁白驱动卡通主持人，为软件演示和知识讲解制作口型、字幕与画中画"
+  brand_color: "#107887"
+  default_prompt: "用 $dafeiyu-presenter 讲解这段录屏，直接说明操作步骤，保持按钮清晰可见。"
