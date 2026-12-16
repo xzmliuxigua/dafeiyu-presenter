@@ -18,6 +18,10 @@ description: "用户指定让大肥鱼讲解、出镜，或使用 Dafeiyu Presen
 
 以下脚本路径相对于本技能目录。优先使用这里的 `.venv` 解释器，输入和新输出使用项目的绝对路径。安装、参数和时间轴格式见 [README.md](README.md)。在项目中保存稿件与交付物，避免将个人素材写进技能目录。
 
+## 动作范围
+
+内置动作编号、参数和画面对照见 [MOTIONS.md](MOTIONS.md)。默认保留角色原图的眼睛，不绘制眨眼、闭眼或瞪眼；需要笑容时只调整嘴部曲线。姿势动画通过整张示例立绘的平移、转动和缩放模拟，不是独立头颈骨骼动画。描述动作时以对照图和实际效果为准。
+
 1. 用 `python scripts/presenter.py doctor` 检查渲染环境。用户只想试用时运行 `python scripts/presenter.py demo --out demo.mp4`，说明演示音来自合成信号。
 2. 有旁白就复用干声。只有稿件时，参考 [script.json](examples/script.json) 编排短句。有授权参考音频与本地 IndexTTS 2 环境时运行 `doctor --voice` 和 `voice --script script.json --out voice-output`。缺少配音条件时可先交付稿件和镜头规划，说明还需要的输入。不要把测试音作为配音交付。
 3. 对齐最终音轨，以秒编写镜头和字幕，参照 [shots.json](examples/shots.json) 与 [lines.json](examples/lines.json)。如已合成配音，直接用其输出时间。音乐和环境声留到最后混入，背景视频本身的声音会被忽略。

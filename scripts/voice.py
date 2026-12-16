@@ -8,11 +8,13 @@ import sys
 import wave
 from pathlib import Path
 
+from motions import NAMES as MOTION_NAMES, choose as choose_motion
+
 
 MOODS = {"calm", "curious", "happy"}
 VIEWS = {"full", "pip", "off"}
 INPUT_KEYS = {"text", "sub", "mood", "alpha", "pause_ms", "shot"}
-SHOT_KEYS = {"view", "clip", "left", "top", "size"}
+SHOT_KEYS = {"view", "clip", "left", "top", "size", "motion"}
 
 
 def _model_dir(tts: Path) -> Path:
@@ -91,8 +93,17 @@ def load_lines(script: Path) -> list[dict]:
                     or not isinstance(shot.get("view"), str) or shot["view"] not in VIEWS):
                 raise ValueError(f"{label} shot 必须是含合法 view 的受支持对象")
             clean_shot = {"view": shot["view"]}
+            motion = shot.get("motion", "auto")
+            if not isinstance(motion, str) or motion not in MOTION_NAMES:
+                raise ValueError(f"{label} shot.motion 必须是 {', '.join(MOTION_NAMES)} 之一")
             if "clip" in shot:
                 clean_shot["clip"] = _integer(shot["clip"], f"{label} shot.clip", 1, 999)
+                if motion != "auto":
+                    raise ValueError(f"{label} shot.motion 不能与自备 clip 同时使用")
+            elif shot["view"] != "off":
+                clean_shot["motion"] = choose_motion(text) if motion == "auto" else motion
+            elif motion != "auto":
+                clean_shot["motion"] = motion
             for key in ("left", "top"):
                 if key in shot:
                     clean_shot[key] = _integer(shot[key], f"{label} shot.{key}", 0, 16384)
@@ -249,6 +260,7 @@ def main() -> int:
         description="可选的本地 IndexTTS 2.0 配音工具，需要 Python 3.11、CUDA PyTorch 和 FFmpeg。",
         epilog=(
             "使用 assets/speaker.wav（可备选 speaker.mp3）。仅显式 mood 需要对应 emo_{mood}.wav。"
+            "可见 shot 无 clip 时自动按 text 选择 motion，也可手动指定动作；无 shot 时保持纯配音。"
             "支持 checkpoints_2 或 checkpoints 中完整的本地模型与 hf_cache；不会下载。"
             "要求 infer_v2.IndexTTS2 支持 aux_paths/use_qwen_emo。"
             "不保证所有历史版本或其他分支兼容，也不会修改模型源码。"

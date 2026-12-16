@@ -1,12 +1,38 @@
 # 大肥鱼讲解 · Dafeiyu Presenter
 
-给一段旁白，让大肥鱼开口讲解。可以全屏开场，演示操作时切到录屏上的圆形画中画，也可以添加中文字幕、导出透明 MOV。
+导入一段旁白，让大肥鱼跟着音量开口讲解。内置 24 个动作，包括挥手、点赞、指引、两手比较和告别。
+
+| 你想做什么 | 下载后怎么用 |
+| --- | --- |
+| 现在就试 | 下载 [Dafeiyu.html](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/Dafeiyu.html)，用桌面 Chrome 或 Edge 打开，选动作、导入旁白、导出视频。无需安装 Python。 |
+| 拖进剪映或 Premiere | 解压 [24 段 MP4 动作包](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/dafeiyu-clips.zip)，按预览图挑选 `clips/` 中的编号。每段 3 秒，1080p、24 fps、深青色背景、无音轨。 |
+| 用 Codex 或导出 1080p | 解压 [完整 Skill](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/dafeiyu-presenter.zip)，按下方步骤运行。所有动作已内置，无需另下素材包。 |
 
 ![大肥鱼先全屏出镜，再切到口型示意图右侧的圆窗](examples/preview.gif)
 
-可以作为 [Codex Skill](#安装为-codex-skill) 调用，也可以单独运行 Python 工具。默认使用去掉原背景的大肥鱼示例图，根据音频调整口型。公开版不含原始视频、私人动作库、音色或模型权重。
+浏览器版完全在本机运行。可先用 5 秒合成测试音试听。导出时保持标签页可见，切到后台会取消录制。导出为 720p 有声视频，优先 WebM，具体格式取决于浏览器。需要叠加录屏、字幕、1080p MP4 或透明 MOV 时请用 Python 版。
 
-## 快速开始
+## 24 个动作
+
+[查看编号、使用场景和动作名称](MOTIONS.md)。动作由程序驱动公开示例形象生成，不重画角色眼睛。仓库不含私人视频、音色或模型权重。
+
+![24 个内置动作对照图](examples/motions.jpg)
+
+## Python 版快速开始
+
+安装 Python 3.11 并解压完整 Skill。在 Windows 上双击 `Start-Windows.cmd` 可生成样片，也可以把一段旁白拖到它上面。macOS 和 Linux 在解压目录运行 `python3 start.py`，传入旁白时用 `python3 start.py voice.wav`。首次启动会联网安装依赖到项目 `.venv`，系统找不到 FFmpeg 时会安装 `imageio-ffmpeg`。样片写入 `demo/`，讲解视频写入音频所在目录，重名时自动追加数字。
+
+如需选择具体动作，先运行启动器，再用项目虚拟环境的 Python 执行以下命令。Windows 可将 `python` 换成 `.\.venv\Scripts\python.exe`，macOS 和 Linux 换成 `.venv/bin/python`。
+
+```sh
+python scripts/presenter.py motions
+python scripts/presenter.py demo --motion welcome --out welcome.mp4
+python scripts/presenter.py render --audio voice.wav --motion point_left --out result.mp4
+```
+
+只给旁白时，默认的 `auto` 会在常用讲解动作间每 3 秒轮换，不分析音频里的词义。要逐句指定动作，请在镜头表里写 `motion`。使用可选的本地配音时，[script.json](examples/script.json) 中各句的可见 `shot` 可按中英文关键词自动选择动作。手动指定动作时，以指定值为准。
+
+## 手动安装与源码构建
 
 准备 Python 3.11 和包含 `libx264`、`aac`、`qtrle`、`pcm_s16le` 编码器的 [FFmpeg](https://ffmpeg.org/download.html)。把 `ffmpeg` 加入 `PATH`。如果使用未加入 `PATH` 的 FFmpeg，设置 `DAFEIYU_FFMPEG` 指向其可执行文件。
 

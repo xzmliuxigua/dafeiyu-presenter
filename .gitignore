@@ -49,6 +49,8 @@ parts/
 *.avif
 !examples/preview.gif
 !examples/dafeiyu.jpg
+!examples/motions.jpg
+Dafeiyu.html
 *.db
 *.sqlite
 *.sqlite3

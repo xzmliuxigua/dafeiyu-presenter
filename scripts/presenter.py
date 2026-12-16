@@ -9,10 +9,18 @@ import subprocess
 import sys
 import tempfile
 
+from motions import NAMES as MOTION_NAMES
+
 
 HERE = Path(__file__).resolve().parent
 ASSETS = Path(os.getenv('DAFEIYU_ASSETS') or HERE.parent / 'assets').expanduser().resolve()
 FFMPEG = shutil.which(os.path.expanduser(os.getenv('DAFEIYU_FFMPEG') or 'ffmpeg'))
+if not FFMPEG and not os.getenv('DAFEIYU_FFMPEG'):
+    try:
+        import imageio_ffmpeg
+        FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+    except (ImportError, RuntimeError):
+        pass
 WIDTH, HEIGHT = 1920, 1080
 
 
@@ -75,7 +83,7 @@ def voice_command(args):
 
 
 def timeline(args, count, fps):
-    defaults = dict(view=args.view, clip=args.clip, left=args.left, top=args.top, size=args.size)
+    defaults = dict(view=args.view, clip=args.clip, left=args.left, top=args.top, size=args.size, motion=args.motion)
     entries = [{'at': 0}]
     if args.shots:
         entries = json.loads(args.shots.read_text(encoding='utf-8-sig'))
@@ -100,6 +108,10 @@ def timeline(args, count, fps):
         clip = shot['clip']
         if clip is not None and (type(clip) is not int or not 1 <= clip <= 999):
             raise ValueError('动作编号应为 1 到 999 的整数')
+        if shot['motion'] not in MOTION_NAMES:
+            raise ValueError(f'未知内置动作 {shot["motion"]}，可选 {", ".join(MOTION_NAMES)}')
+        if (clip or args.avatar) and shot['motion'] != 'auto' and shot['view'] != 'off':
+            raise ValueError('内置 motion 只用于大肥鱼示例角色，请移除自备 clip 或 avatar')
         left, top, size = shot['left'], shot['top'], shot['size']
         if shot['view'] == 'pip':
             if not all(type(value) is int for value in (left, top, size)) or not (
@@ -231,7 +243,7 @@ def frames(args, shots, levels, roundness):
         for index in range(first, last):
             source = next(clip) if clip else avatar
             if source is None:
-                frame = mascot.frame(index, levels[index], roundness[index])
+                frame = mascot.frame(index - first, levels[index], roundness[index], shot['motion'], pip)
             else:
                 frame = source
                 center = args.mouth or lips.locate(source, previous)
@@ -318,14 +330,14 @@ def render(args):
     encode(args, stream, count, lips.FPS)
 
 
-def run_demo(output, clip_number=None):
+def run_demo(output, clip_number=None, motion='auto'):
     from demo import build
     if output.suffix.lower() != '.mp4':
         raise ValueError('示例请输出 .mp4')
     with tempfile.TemporaryDirectory() as folder:
         audio, background, shots = build(Path(folder))
         render(argparse.Namespace(out=output, audio=audio, background=background, shots=shots,
-                                  view='full', clip=clip_number, avatar=None, mouth=None, label=None,
+                                  view='full', clip=clip_number, motion=motion, avatar=None, mouth=None, label=None,
                                   captions=None, left=1650, top=744, size=220))
 
 
@@ -354,7 +366,15 @@ def main():
     video.add_argument('--left', type=int, default=1650)
     video.add_argument('--top', type=int, default=744)
     video.add_argument('--label', help='圆窗下的单行名牌，默认不显示')
+    sub.add_parser('motions', help='列出内置动作及其编号')
+    for command in (demo, video):
+        command.add_argument('--motion', choices=MOTION_NAMES, default='auto', help='大肥鱼内置动作，默认自动轮换')
     args = parser.parse_args()
+    if args.action == 'motions':
+        from motions import LABELS
+        for number, (name, label) in enumerate(zip(MOTION_NAMES, LABELS)):
+            print(f'{number:02d}  {name:12s} {label}')
+        return 0
     if not FFMPEG:
         raise FileNotFoundError('找不到 FFmpeg，请加入 PATH 或将 DAFEIYU_FFMPEG 设为可执行文件路径')
     if args.action == 'demo' and args.clip is not None:
@@ -369,7 +389,7 @@ def main():
     if args.action == 'voice':
         voice_command(args)
     elif args.action == 'demo':
-        run_demo(args.out, args.clip)
+        run_demo(args.out, args.clip, args.motion)
     else:
         render(args)
     return 0

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src blob:">
+<title>大肥鱼讲解 · 离线动作库</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f9;color:#152f42;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#fff;border-bottom:1px solid #dbe5e9}
+.bar,main,footer{width:min(1220px,93%);margin:auto}
+.bar,.controls,.tools,.audioRow{display:flex;align-items:center;gap:14px}
+.bar{padding:17px 0}
+h1{font-size:21px;margin:0;letter-spacing:.04em}
+.bar svg{background:#0b4f62;border-radius:11px;padding:6px}
+.local{margin-left:auto;color:#426373;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(355px,33%);gap:22px;align-items:start;margin-top:clamp(18px,4vh,50px)}
+section,aside{background:white;border:1px solid #dae6ec;border-radius:18px;box-shadow:0 7px 28px #244f6010;min-width:0}
+section{overflow:hidden}
+canvas{display:block;background:#0a303e;width:100%;height:auto;aspect-ratio:16/9}
+.controls{padding:12px 20px;background:#082631;color:white;font-size:14px}
+button,.selectAudio,fieldset label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid #c9d9df;background:white;border-radius:9px;color:inherit;min-height:42px;padding:7px 14px;font:inherit;font-weight:550;white-space:nowrap}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,label:has(:focus-visible),a:focus-visible{outline:3px solid #1998ba;outline-offset:3px}
+button:hover:not(:disabled),label:hover{background:#e8f5fa;color:#0d4b61}
+#play{background:none;border-color:#71a0a8;min-height:36px;padding:5px 12px}
+#play:hover{background:#154451;color:white}
+#time{white-space:nowrap}
+progress{flex:1;height:7px;min-width:0;accent-color:#7adbc9}
+.tools{padding:21px 22px 0;justify-content:space-between;flex-wrap:wrap}
+.audioRow{min-width:0;flex:1}
+.selectAudio{position:relative;gap:8px}
+input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+#filename{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#486275}
+#export{background:#006e67;color:white;border-color:#006e67;min-width:132px}
+#export:hover:not(:disabled){background:#005956;color:white}
+#status,#save{font-size:14px;margin:13px 22px 18px;color:#506c7c;overflow-wrap:anywhere}
+#save:not([hidden]){display:block;color:#006e67}
+aside{padding:20px}
+fieldset{border:none;margin:0;padding:0;min-width:0}
+legend{padding:0;font-weight:650;font-size:18px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.grid label{position:relative;padding:8px 2px;font-weight:500;font-size:14px;flex-direction:column;gap:1px;line-height:1.4}
+.grid label:first-child{grid-column:1/-1;min-height:44px}
+.grid span{color:#647d8a;font-size:13px}
+.grid label:has(:checked){color:#005951;border-color:#0c887f;background:#e1f6ef;box-shadow:inset 0 0 0 1px #0c887f;font-weight:700}
+.grid label:has(:checked) span{color:#00695a}
+footer{padding:22px 0 34px;color:#506c7c;font-size:14px}
+@media(max-width:960px){main{grid-template-columns:1fr;max-width:785px}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}footer{max-width:785px}}
+@media(max-width:640px){.bar{gap:8px;padding:13px 0}.local{font-size:13px}h1{font-size:18px}.controls{gap:8px;padding:10px 12px}.tools{padding:16px 14px 0;gap:8px}.audioRow{gap:8px}#status,#save{margin:12px 14px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#export{min-width:95px}aside{padding:14px}main{gap:14px}.bar svg{width:34px;height:34px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <svg width="40" height="40" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 16C10 4 22 7 24 13L30 9V23L24 19C20 27 7 25 3 16Z" stroke="#9cebd7" stroke-width="2.5" stroke-linejoin="round"/><circle cx="11" cy="15" r="2" fill="white"/></svg>
+  <h1>大肥鱼讲解</h1><span class="local">离线版 · 音频仅在本机处理</span>
+</div></header>
+<main>
+  <section aria-label="讲解预览">
+    <canvas id="stage" width="1280" height="720" aria-label="大肥鱼动作和口型预览"></canvas>
+    <div class="controls">
+      <button id="play" disabled>播放预览</button>
+      <progress id="progress" max="1" value="0" aria-label="播放进度"></progress>
+      <span id="time">00:00 / 00:05</span>
+    </div>
+    <div class="tools">
+      <div class="audioRow">
+        <label class="selectAudio"><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 9v3m4-8v12m4-14v16m4-12v8m3-5v3"/></svg>导入旁白
+        </label>
+        <span id="filename">内置示例音</span>
+      </div>
+      <button id="export" disabled>导出视频</button>
+    </div>
+    <p id="status" role="status">正在加载本地动作库…</p>
+    <a id="save" hidden>重新下载</a>
+  </section>
+  <aside>
+    <fieldset id="motions"><legend>选择动作</legend><div class="grid">{{controls}}</div></fieldset>
+  </aside>
+</main>
+<footer>自动编排每 3 秒切换一次动作。导出 720p 有声视频时请保持页面可见，保存格式由浏览器决定。内置示例为 5 秒合成测试音。</footer>
+<script>const assets = {{data}};
+{{script}}</script>
+</body>
+</html>
