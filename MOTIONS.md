@@ -47,7 +47,7 @@
 
 ## 配合旁白开口
 
-需要给角色配上口型时，可用旁白运行 [Codex Skill](https://github.com/xzmliuxigua/dafeiyu-presenter)，通过 `--motion nod` 或镜头中的 `"motion": "nod"` 选择内置动作，无需将无声片段再作为 `--clip` 传入。此时嘴部会由最终音轨驱动，区别于闭嘴的动作包原片。
+需要给角色配上口型时，可用旁白运行 [通用 Agent Skill 或本地命令行工具](https://github.com/xzmliuxigua/dafeiyu-presenter)，通过 `--motion nod` 或镜头中的 `"motion": "nod"` 选择内置动作，无需将无声片段再作为 `--clip` 传入。Antigravity、Codex、Claude Code 等客户端使用同一套脚本。此时嘴部会由最终音轨驱动，区别于闭嘴的动作包原片。
 
 也可下载 [离线版 Dafeiyu.html](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/Dafeiyu.html)，用桌面版 Chrome 或 Edge 打开，选择旁白文件与可用动作，再点“导出视频”。音频只在本机处理；离线页面的动作范围以对应版本为准。
 

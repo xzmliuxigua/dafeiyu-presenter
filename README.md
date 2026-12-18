@@ -2,11 +2,13 @@
 
 导入一段旁白，让大肥鱼跟着音量开口讲解。内置 24 个动作，包括挥手、点赞、指引、两手比较和告别。
 
+这是采用 [Agent Skills](https://agentskills.io) 目录结构的通用技能，不是 Codex 插件。Antigravity、Codex、Claude Code 等支持该格式的 Agent 可读取同一份 `SKILL.md` 并调用本地脚本；不支持自动发现技能、但能读取本地文件并执行终端命令的 Agent，也可以按路径使用。不依赖 OpenAI API、Codex 登录或专有工具。
+
 | 你想做什么 | 下载后怎么用 |
 | --- | --- |
 | 现在就试 | 下载 [Dafeiyu.html](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/Dafeiyu.html)，用桌面 Chrome 或 Edge 打开，选动作、导入旁白、导出视频。无需安装 Python。 |
 | 拖进剪映或 Premiere | 解压 [24 段 MP4 动作包](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/dafeiyu-clips.zip)，按预览图挑选 `clips/` 中的编号。每段 3 秒，1080p、24 fps、深青色背景、无音轨。 |
-| 用 Codex 或导出 1080p | 解压 [完整 Skill](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/dafeiyu-presenter.zip)，按下方步骤运行。所有动作已内置，无需另下素材包。 |
+| 用 Agent 或导出 1080p | 解压 [完整 Skill](https://github.com/xzmliuxigua/dafeiyu-presenter/releases/latest/download/dafeiyu-presenter.zip)，按下方步骤运行。所有动作已内置，无需另下素材包。 |
 
 ![大肥鱼先全屏出镜，再切到口型示意图右侧的圆窗](examples/preview.gif)
 
@@ -61,13 +63,33 @@ python3 -m venv .venv
 
 打开 `demo.mp4` 查看 5 秒 1080p 样片。合成测试音驱动口型，画面在 2.1 秒切换到圆窗。装好依赖后可在 CPU 上离线渲染。默认导出 H.264 MP4，已有文件不会被覆盖。
 
-## 安装为 Codex Skill
+## 在不同 Agent 中安装
 
-将项目文件放到 `~/.agents/skills/dafeiyu-presenter/`，使 `SKILL.md` 直接位于该目录。仅供当前项目使用时可放到项目根目录下的 `.agents/skills/dafeiyu-presenter/`。保留 `scripts/`、`agents/` 和 `examples/`，不要覆盖已有的同名技能。请在最终安装目录执行快速开始中的虚拟环境和依赖安装步骤，避免复制其他路径下的 `.venv`。
+将完整项目放入下表对应目录，使 `SKILL.md` 直接位于 `dafeiyu-presenter/` 下，而不是再套一层同名目录。表中项目目录相对于工作区根目录，`~` 代表用户主目录，在 Windows 上通常是 `%USERPROFILE%`。
 
-在 Codex 中打开新会话，附上录屏和旁白，即可这样调用。
+| 客户端 | 仅当前项目 | 用户级安装 |
+| --- | --- | --- |
+| Antigravity App / CLI / IDE | `.agents/skills/dafeiyu-presenter/` | `~/.gemini/config/skills/dafeiyu-presenter/` |
+| Codex | `.agents/skills/dafeiyu-presenter/` | `~/.agents/skills/dafeiyu-presenter/` |
+| Claude Code | `.claude/skills/dafeiyu-presenter/` | `~/.claude/skills/dafeiyu-presenter/` |
 
-> 用 $dafeiyu-presenter 讲解这段录屏。先全屏说清用途，开始操作后切到右下角，加中文字幕。遮挡按钮时隐藏圆窗。
+Antigravity 和 Codex 可以共用同一项目下的 `.agents/skills/dafeiyu-presenter/`。Antigravity 的旧版 IDE 目录 `.agent/skills/`、`~/.gemini/antigravity/skills/` 仍有兼容支持，新安装优先使用表中的路径。客户端版本不同，自动发现位置可能变化，依据各自官方文档核对：[Antigravity](https://antigravity.google/docs/skills/)、[Codex](https://developers.openai.com/codex/skills/)、[Claude Code](https://code.claude.com/docs/en/skills)。此表说明技能格式和发现路径，不代表已对所有客户端逐一完成端到端测试。
+
+保留完整目录中的脚本、示例和文档，不要覆盖已有的同名技能。`agents/openai.yaml` 只提供 Codex 的可选界面信息，其他客户端无需读取它，也不需要改成 Codex 格式。请在最终安装目录执行快速开始中的虚拟环境和依赖安装步骤，避免复制其他路径下的 `.venv`。渲染需要读取素材、写入输出及执行终端命令的权限；首次安装依赖需要联网，配好后渲染可在本机离线执行。可选 IndexTTS 配音另需自行准备环境和授权声音。
+
+安装后重新开启会话，附上录屏和旁白。无需指定客户端专属的调用符号，可以直接说：
+
+> 使用 dafeiyu-presenter 技能讲解这段录屏。先按技能说明检查环境；已确认的制作方案沿用，未确认部分遵守当前项目的视频审批流程。正式制作时先全屏说清用途，开始操作后切到右下角，加中文字幕。遮挡按钮时隐藏圆窗。
+
+在 Codex 中仍可用 `$dafeiyu-presenter` 显式选择；Claude Code 中可用 `/dafeiyu-presenter`。自然语言能否自动触发由客户端决定。
+
+### 未自动发现技能的 Agent
+
+不必为每个客户端复制或改写一套技能。将完整目录放到 Agent 能访问的位置，提供实际绝对路径：
+
+> 先读取「技能目录的绝对路径/SKILL.md」，再按其中说明处理我的录屏和旁白。脚本和示例相对于这份 SKILL.md 所在目录解析，不要依赖当前工作目录；输入和输出使用我的项目绝对路径。
+
+核心功能也可以不经过 Agent，直接运行前面的 `python scripts/presenter.py` 命令。只有普通聊天、不能读取本地文件或执行命令的客户端，无法独立完成本机渲染。
 
 ## 使用自己的动作片段
 

@@ -16,7 +16,11 @@ description: "用户指定让大肥鱼讲解、出镜，或使用 Dafeiyu Presen
 
 ## 本地执行
 
-以下脚本路径相对于本技能目录。优先使用这里的 `.venv` 解释器，输入和新输出使用项目的绝对路径。安装、参数和时间轴格式见 [README.md](README.md)。在项目中保存稿件与交付物，避免将个人素材写进技能目录。
+本技能采用通用的 Agent Skills 结构，不依赖 Codex、OpenAI API 或特定客户端的工具名称。`agents/openai.yaml` 仅为 Codex 提供可选界面信息；其他客户端可忽略。安装位置和手动加载方式见 [README.md](README.md#在不同-agent-中安装)。
+
+先以当前加载的 `SKILL.md` 所在目录确定技能根目录。以下脚本、文档和示例路径相对于该目录，不是用户项目的当前工作目录。使用脚本的绝对路径，或将命令工作目录设为技能根目录；优先使用该目录的 `.venv` 解释器，Windows 为 `.venv/Scripts/python.exe`，macOS / Linux 为 `.venv/bin/python`。输入和新输出使用项目的绝对路径。在项目中保存稿件与交付物，避免将个人素材写进技能目录。
+
+渲染需要本地 Python 3.11、依赖包和 FFmpeg，以及读取素材、写入输出和执行终端命令的权限。安装、参数和时间轴格式见 [README.md](README.md)。没有终端权限时可交付稿件和镜头规划，不声称已渲染。
 
 ## 动作范围
 
